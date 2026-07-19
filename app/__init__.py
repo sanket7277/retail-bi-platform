@@ -59,4 +59,8 @@ def create_app(config_class=Config):
     from app.utils.formatters import register_template_filters
     register_template_filters(app)
 
+    # Create database tables if they don't exist
+    with app.app_context():
+        db.create_all()
+
     return app
