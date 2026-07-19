@@ -12,9 +12,7 @@ env/
 instance/
 .flaskenv
 
-# Database
-database/*.db
-database/*.sqlite3
+
 
 # ML artifacts (regenerate via the pipeline scripts, don't need to commit binaries)
 app/machine_learning/artifacts/*.pkl
