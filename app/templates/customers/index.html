@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Customer Analytics{% endblock %}
+{% block page_title %}Customer Analytics{% endblock %}
+{% block page_subtitle %}RFM segmentation, lifetime value, and city-wise breakdowns{% endblock %}
+
+{% block content %}
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Customers</div>
+        <div class="kpi-value">{{ total_customers|shortnum }}</div>
+    </div>
+    {% for seg_name, seg_count in rfm_segment_counts.items() %}
+    <div class="kpi-card">
+        <div class="kpi-label">{{ seg_name }}</div>
+        <div class="kpi-value">{{ seg_count|shortnum }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>RFM Segment Distribution</h2>
+                <div class="panel-sub">Rule-based scoring on Recency / Frequency / Monetary quintiles</div>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="chart-canvas-wrap">
+                <canvas id="rfmChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Revenue by City</h2>
+            </div>
+        </div>
+        <div class="panel-body no-pad">
+            <table class="data-table">
+                <thead><tr><th>#</th><th>City</th><th class="num">Customers</th><th class="num">Revenue</th></tr></thead>
+                <tbody>
+                {% for c in city_data %}
+                    <tr>
+                        <td class="rank-cell">{{ loop.index }}</td>
+                        <td>{{ c.city }}</td>
+                        <td class="num">{{ c.customer_count|shortnum }}</td>
+                        <td class="num">{{ c.revenue|currency }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Top Customers by Lifetime Value</h2>
+            <div class="panel-sub">Historical spend to date (not predictive CLV)</div>
+        </div>
+    </div>
+    <div class="panel-body no-pad">
+        <table class="data-table">
+            <thead>
+                <tr><th>#</th><th>Customer ID</th><th class="num">Total Orders</th><th class="num">Avg Order Value</th><th class="num">Total Spent</th></tr>
+            </thead>
+            <tbody>
+            {% for cust in top_clv_customers %}
+                <tr>
+                    <td class="rank-cell">{{ loop.index }}</td>
+                    <td>#{{ cust.customer_id }}</td>
+                    <td class="num">{{ cust.total_orders }}</td>
+                    <td class="num">{{ cust.avg_order_value|currency }}</td>
+                    <td class="num">{{ cust.total_spent|currency }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="margin-top:6px;">
+    <a href="{{ url_for('customer.segmentation_view') }}" class="tag tag-accent" style="text-decoration:none; padding:8px 14px; font-size:13px;">
+        <i class="fa-solid fa-circle-nodes"></i> View K-Means machine learning segmentation →
+    </a>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const rfmCounts = {{ rfm_segment_counts|tojson }};
+    Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+
+    new Chart(document.getElementById('rfmChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(rfmCounts),
+            datasets: [{
+                label: 'Customers',
+                data: Object.values(rfmCounts),
+                backgroundColor: '#c2703d',
+                borderRadius: 4,
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { grid: { color: 'rgba(150,150,150,0.1)' } }, y: { grid: { display: false } } }
+        }
+    });
+</script>
+{% endblock %}

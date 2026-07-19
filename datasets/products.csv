@@ -1,0 +1,151 @@
+product_id,product_name,category_id,cost_price,selling_price,brand,is_active
+1,Basmati Rice 5kg,1,312.14,351.49,Issac,True
+2,Toor Dal 1kg,1,590.96,648.81,"Saini,",True
+3,Sunflower Oil 1L,1,141.69,150.54,"Mall,",True
+4,Wheat Atta 10kg,1,65.31,73.1,"Sami,",True
+5,Sugar 1kg,1,488.87,541.01,Kale,True
+6,Salt 1kg,1,36.06,40.66,Chanda,True
+7,Besan 1kg,1,669.31,714.15,Parmer,True
+8,Poha 500g,1,161.82,172.29,"Lalla,",True
+9,Tea Powder 500g,1,257.31,280.98,"Dash,",True
+10,Coffee Powder 200g,1,356.92,383.08,"Memon,",True
+11,Onion 1kg,2,187.44,206.4,"Boase,",True
+12,Potato 1kg,2,94.72,106.02,Buch-Kaul,True
+13,Tomato 1kg,2,142.26,164.0,Rai,True
+14,Banana Dozen,2,67.91,76.82,Patla-Gaba,True
+15,Apple 1kg,2,181.8,198.84,Pant-Kadakia,True
+16,Mango 1kg (Seasonal),2,186.19,205.49,"Loke,",True
+17,Green Chilli 250g,2,28.86,33.65,"Konda,",True
+18,Spinach Bunch,2,290.03,334.89,Madan-Kanda,True
+19,Carrot 1kg,2,98.34,107.96,"Nair,",True
+20,Pomegranate 1kg,2,208.43,234.53,Mutti,True
+21,Toned Milk 1L,3,61.98,68.77,Bhatti-Kakar,True
+22,Paneer 200g,3,28.24,32.27,"Murty,",True
+23,Butter 100g,3,114.63,128.73,Shanker-Dhar,True
+24,Bread Loaf,3,135.01,150.08,Dewan-Koshy,True
+25,Curd 400g,3,225.48,244.6,"Yohannan,",True
+26,Cheese Slices,3,388.29,439.55,"Rastogi,",True
+27,Eggs (12pc),3,376.71,430.05,Upadhyay,True
+28,Ghee 500ml,3,245.19,280.44,Batta,True
+29,Whole Wheat Bread,3,49.07,53.27,Dutta,True
+30,Pav Bun Pack,3,32.41,35.52,Bhatt-Rajan,True
+31,Cola 750ml,4,245.43,287.57,Sidhu-Wadhwa,True
+32,Packaged Water 1L,4,500.67,590.06,Apte-Contractor,True
+33,Fruit Juice 1L,4,182.94,218.32,"Yadav,",True
+34,Energy Drink 250ml,4,101.74,123.53,Memon,True
+35,Green Tea Bags,4,63.24,77.72,Setty,True
+36,Instant Coffee Jar,4,467.9,545.52,"Lall,",True
+37,Soda 300ml,4,23.2,28.19,"Cherian,",True
+38,Buttermilk 200ml,4,429.98,519.55,"Issac,",True
+39,Lassi 200ml,4,467.34,540.21,Zacharia,True
+40,Flavored Milk 200ml,4,227.91,264.21,Naik,True
+41,Shampoo 340ml,5,1042.57,1323.92,Choudhury,True
+42,Toothpaste 150g,5,430.53,527.44,Khatri-Bhardwaj,True
+43,Body Wash 250ml,5,407.63,507.91,Brar,True
+44,Face Wash 100g,5,889.05,1129.99,"Sunder,",True
+45,Deodorant Spray,5,1070.29,1346.19,Dave,True
+46,Hair Oil 200ml,5,187.53,239.49,Gandhi-Lanka,True
+47,Sunscreen SPF50,5,924.9,1169.91,"Sampath,",True
+48,Razor Pack,5,936.61,1179.66,"Iyer,",True
+49,Talcum Powder,5,651.14,816.66,"Prakash,",True
+50,Hand Sanitizer 500ml,5,79.23,97.34,Dara-Kota,True
+51,Non-Stick Tawa,6,254.0,315.19,Bhatt,True
+52,Pressure Cooker 5L,6,1640.34,2018.74,Karpe,True
+53,Storage Container Set,6,4547.08,5501.71,Amble,True
+54,Mixer Grinder 750W,6,2110.88,2639.54,"Bhargava,",True
+55,Dinner Set 24pc,6,1221.11,1460.64,Narayanan,True
+56,LED Bulb 9W,6,1519.78,1828.14,"Khanna,",True
+57,Bedsheet Double,6,4655.52,5841.05,Zacharia,True
+58,Curtain Set,6,3203.68,4035.73,"Solanki,",True
+59,Vacuum Flask,6,4037.99,4865.48,Gupta-Chandra,True
+60,Cutlery Set 12pc,6,4473.54,5516.53,Sankar,True
+61,LED TV 43 inch,7,48542.69,57362.28,Roy-Sibal,True
+62,Laptop 15.6 inch,7,19421.21,21728.53,"Bhagat,",True
+63,Bluetooth Speaker,7,14062.14,16089.46,Nori-Chopra,True
+64,Microwave Oven 20L,7,49171.88,57966.69,Handa,True
+65,Refrigerator 190L,7,913.65,1051.48,"Sen,",True
+66,Washing Machine 6.5kg,7,25335.95,28573.09,Mallick,True
+67,Air Conditioner 1.5T,7,7631.99,8677.64,Borra,True
+68,Desktop PC,7,56603.13,64293.02,"Chaudhari,",True
+69,Printer Inkjet,7,31368.04,36582.71,Chander,True
+70,Smartwatch,7,22135.96,26291.82,Ray,True
+71,Wireless Mouse,8,3374.2,4521.91,Kala-Rattan,True
+72,Mechanical Keyboard,8,1815.78,2440.54,Gala,True
+73,Laptop Bag,8,1104.22,1460.83,Ramakrishnan,True
+74,USB-C Hub,8,2192.04,2981.64,Mangal-Sampath,True
+75,Laptop Cooling Stand,8,322.45,432.82,"Sur,",True
+76,HDMI Cable 2m,8,3192.69,4275.54,Kalla-Bhardwaj,True
+77,Power Bank 10000mAh,8,635.4,863.61,"Bhat,",True
+78,Wireless Earbuds,8,3451.93,4623.39,Sood,True
+79,Monitor Stand,8,2401.65,3316.51,"Dugar,",True
+80,Webcam 1080p,8,946.09,1303.96,Grewal,True
+81,Smartphone 128GB,9,35629.35,39569.4,"Bir,",True
+82,Smartphone 256GB,9,58483.56,64499.29,Koshy,True
+83,Tablet 10 inch,9,11764.92,13257.0,"Baral,",True
+84,Budget Smartphone 64GB,9,31587.09,33953.64,"Virk,",True
+85,5G Smartphone,9,7506.66,8311.91,Murthy,True
+86,Tablet with Keyboard,9,62270.54,66089.41,Randhawa-Deep,True
+87,Rugged Phone,9,48040.0,51792.87,"Mital,",True
+88,Foldable Phone,9,59484.86,63883.72,Andra,True
+89,Basic Feature Phone,9,63420.65,69188.05,"Chaudhry,",True
+90,Tablet 8 inch,9,84558.78,90562.6,Toor,True
+91,Men Cotton T-Shirt,10,1496.05,1913.56,Palla,True
+92,Men Formal Shirt,10,3713.84,4977.24,Pingle,True
+93,Men Jeans,10,1180.18,1561.14,Sarma,True
+94,Men Track Pants,10,3305.44,4344.72,"Mittal,",True
+95,Men Jacket,10,2212.67,2852.9,"Mistry,",True
+96,Men Kurta,10,553.79,743.06,D’Alia-Chhabra,True
+97,Men Formal Trousers,10,3621.59,4782.85,"Dugal,",True
+98,Men Polo T-Shirt,10,1488.31,1931.73,"Kade,",True
+99,Men Shorts,10,2958.63,3969.8,"Lalla,",True
+100,Men Sweatshirt,10,3570.93,4757.87,Behl-Chanda,True
+101,Women Kurti,11,3281.75,4255.55,"Sampath,",True
+102,Women Saree,11,975.82,1328.95,Nath,True
+103,Women Leggings,11,3110.86,4015.3,"Lala,",True
+104,Women Jeans,11,687.06,922.78,"Sane,",True
+105,Women Top,11,224.3,292.23,Dixit,True
+106,Women Dress,11,2833.92,3812.62,Pingle,True
+107,Women Dupatta Set,11,3329.41,4354.67,"Divan,",True
+108,Women Nightwear,11,3618.46,4736.49,Morar,True
+109,Women Ethnic Set,11,1761.92,2378.1,Parmar,True
+110,Women Jacket,11,3318.24,4505.96,"Krish,",True
+111,Men Running Shoes,12,4048.39,5244.55,"Ray,",True
+112,Women Casual Sandals,12,833.95,1066.97,Goel,True
+113,Kids School Shoes,12,1811.65,2299.92,Gola,True
+114,Men Formal Shoes,12,5846.16,7491.55,Sabharwal-Kothari,True
+115,Women Heels,12,5384.67,7002.72,Dutta-Chokshi,True
+116,Flip Flops,12,4830.42,6232.26,Barad-Singhal,True
+117,Sports Shoes,12,3588.35,4626.82,Iyengar,True
+118,Loafers,12,1412.89,1847.77,Mody-Kari,True
+119,Sneakers,12,1900.4,2379.2,Bajwa,True
+120,Women Flats,12,3979.19,5030.37,Rastogi,True
+121,Study Table,13,42409.95,52856.13,Boase-Mallick,True
+122,Office Chair,13,41296.6,49539.93,Upadhyay-Ratta,True
+123,3-Seater Sofa,13,2172.36,2702.99,"Yadav,",True
+124,Bookshelf,13,20126.01,25103.82,Lal,True
+125,Bed Frame Queen,13,43417.47,53761.28,"Lanka,",True
+126,Wardrobe 3 Door,13,14308.53,17181.79,"Saraf,",True
+127,Dining Table Set,13,38524.45,46050.35,Vaidya-D’Alia,True
+128,TV Unit,13,8872.93,10776.56,Gupta-Kumar,True
+129,Bean Bag,13,42222.73,51751.66,Sarin,True
+130,Shoe Rack,13,26297.66,30972.7,"Yohannan,",True
+131,Baby Diapers Pack,14,1883.52,2428.24,Boase-Narayanan,True
+132,Baby Wipes,14,506.24,633.54,"Murthy,",True
+133,Remote Control Car,14,2644.38,3356.41,"More,",True
+134,Building Blocks Set,14,2121.35,2686.05,Merchant-Datta,True
+135,Soft Toy Teddy,14,1142.52,1409.28,Salvi,True
+136,Baby Feeding Bottle,14,2447.15,3119.65,Ghosh-Mitra,True
+137,Puzzle Game,14,2614.51,3354.57,Acharya-Modi,True
+138,Baby Stroller,14,1582.89,1978.8,Kade-Sani,True
+139,Kids Cycle,14,2415.06,3047.8,"Nagy,",True
+140,Board Game,14,2135.7,2720.16,Kala-Vaidya,True
+141,Yoga Mat,15,7142.04,8620.73,Gara-Chad,True
+142,Dumbbell Set 10kg,15,3129.55,3716.4,Varma-Nayak,True
+143,Cricket Bat,15,4710.59,5572.04,Keer,True
+144,Football,15,3831.66,4687.7,Kar-Issac,True
+145,Badminton Racket Set,15,2435.02,2988.42,Bakshi,True
+146,Gym Gloves,15,437.9,518.03,Soman,True
+147,Skipping Rope,15,6616.28,7997.86,Shah,True
+148,Treadmill,15,1191.07,1455.22,"Hayer,",True
+149,Resistance Bands Set,15,6205.95,7430.17,Kohli-Divan,True
+150,Cycling Helmet,15,5058.55,6003.63,"Ahluwalia,",True

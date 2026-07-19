@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Customer Segmentation{% endblock %}
+{% block page_title %}Customer Segmentation (K-Means){% endblock %}
+{% block page_subtitle %}Unsupervised clustering on RFM features{% endblock %}
+
+{% block content %}
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Segmentation Model</h2>
+            <div class="panel-sub">K-Means clustering with automatic k selection (elbow + silhouette score)</div>
+        </div>
+        <button class="tag tag-accent" id="runSegBtn" style="border:none; cursor:pointer; padding:8px 14px; font-size:13px;">
+            <i class="fa-solid fa-play"></i> Run segmentation
+        </button>
+    </div>
+    <div class="panel-body">
+        <p style="font-size:13px; color:var(--ink-soft); margin-bottom:0;">
+            This trains a fresh K-Means model over current Recency/Frequency/Monetary features,
+            tests k = 2 through 8, and picks the most granular k that doesn't meaningfully hurt
+            the silhouette score. Results are written back to the customer segment field and the
+            segment history table.
+        </p>
+    </div>
+</div>
+
+<div id="resultsArea">
+    {% if has_run %}
+    <div class="kpi-grid">
+        {% for label, count in segment_counts %}
+        <div class="kpi-card">
+            <div class="kpi-label">{{ label }}</div>
+            <div class="kpi-value">{{ count|shortnum }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state panel" style="padding:48px;">
+        <i class="fa-solid fa-circle-nodes"></i>
+        <p>No segmentation has been run yet.</p>
+        <code>python -m app.machine_learning.segmentation</code>
+        <p style="margin-top:10px;">Or click "Run segmentation" above.</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Elbow &amp; Silhouette Curve</h2>
+                <div class="panel-sub">Shown after running the model above</div>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="chart-canvas-wrap">
+                <canvas id="elbowChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Cluster Scatter (Frequency vs Monetary)</h2>
+                <div class="panel-sub">Colored by assigned segment, sampled up to 400 customers</div>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="chart-canvas-wrap">
+                <canvas id="scatterChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const scatterRows = {{ scatter_rows|tojson }};
+    const segColors = {
+        'Premium Customers': '#c2703d',
+        'High Value Customers': '#2f6fa8',
+        'Regular Customers': '#1f8a5f',
+        'Inactive Customers': '#8891a0',
+        'Discount Lovers': '#b8862a',
+        'Low Value Customers': '#c1432e',
+        'High Value - Infrequent': '#8a6fb0'
+    };
+
+    Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+
+    function groupByLabel(rows) {
+        const groups = {};
+        rows.forEach(r => {
+            const label = r[2];
+            if (!groups[label]) groups[label] = [];
+            groups[label].push({ x: r[0], y: r[1] });
+        });
+        return groups;
+    }
+
+    let scatterChartInstance = null;
+    function renderScatter(rows) {
+        const groups = groupByLabel(rows);
+        const datasets = Object.keys(groups).map(label => ({
+            label: label,
+            data: groups[label],
+            backgroundColor: segColors[label] || '#999',
+        }));
+        if (scatterChartInstance) scatterChartInstance.destroy();
+        scatterChartInstance = new Chart(document.getElementById('scatterChart'), {
+            type: 'scatter',
+            data: { datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { title: { display: true, text: 'Frequency score (1-5)' }, grid: { color: 'rgba(150,150,150,0.1)' } },
+                    y: { title: { display: true, text: 'Monetary score (1-5)' }, grid: { color: 'rgba(150,150,150,0.1)' } }
+                },
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } }
+            }
+        });
+    }
+
+    if (scatterRows && scatterRows.length) renderScatter(scatterRows);
+
+    let elbowChartInstance = null;
+    function renderElbow(kValues, silhouettes, chosenK) {
+        if (elbowChartInstance) elbowChartInstance.destroy();
+        elbowChartInstance = new Chart(document.getElementById('elbowChart'), {
+            type: 'line',
+            data: {
+                labels: kValues,
+                datasets: [{
+                    label: 'Silhouette Score',
+                    data: silhouettes,
+                    borderColor: '#c2703d',
+                    backgroundColor: '#c2703d',
+                    tension: 0.25,
+                    pointRadius: kValues.map(k => k === chosenK ? 7 : 3),
+                    pointBackgroundColor: kValues.map(k => k === chosenK ? '#c1432e' : '#c2703d'),
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: { title: { display: true, text: 'k (number of clusters)' } }, y: { title: { display: true, text: 'Silhouette score' } } }
+            }
+        });
+    }
+
+    document.getElementById('runSegBtn').addEventListener('click', async function () {
+        const btn = this;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Running...';
+
+        try {
+            const resp = await fetch('/api/customers/run-segmentation', { method: 'POST' });
+            const data = await resp.json();
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+            renderElbow(data.elbow_results.k_values, data.elbow_results.silhouette_scores, data.chosen_k);
+
+            // refresh the KPI cards + reload scatter by just reloading the page
+            // after a short delay -- keeps this simple rather than re-rendering
+            // the whole KPI grid client-side
+            location.reload();
+        } catch (e) {
+            alert('Something went wrong running segmentation: ' + e);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-play"></i> Run segmentation';
+        }
+    });
+</script>
+{% endblock %}

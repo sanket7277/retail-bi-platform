@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Store Performance{% endblock %}
+{% block page_title %}Store Performance{% endblock %}
+{% block page_subtitle %}Revenue, profit, and efficiency across all locations{% endblock %}
+
+{% block content %}
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>All Stores</h2>
+            <div class="panel-sub">Stores flagged below 50% of median revenue are marked as underperforming</div>
+        </div>
+    </div>
+    <div class="panel-body no-pad">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Rank</th><th>Store</th><th>City</th><th class="num">Revenue</th>
+                    <th class="num">Profit</th><th class="num">Orders</th><th class="num">Customers</th>
+                    <th class="num">Rev/Sqft</th><th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for s in stores %}
+                <tr>
+                    <td class="rank-cell">{{ s.revenue_rank }}</td>
+                    <td>{{ s.store_name }}<br><span style="font-size:11.5px; color:var(--ink-faint);">{{ s.store_type }} · {{ s.staff_count }} staff</span></td>
+                    <td>{{ s.city }}</td>
+                    <td class="num">{{ s.revenue|currency }}</td>
+                    <td class="num">{{ s.profit|currency }}</td>
+                    <td class="num">{{ s.order_count|shortnum }}</td>
+                    <td class="num">{{ s.unique_customers|shortnum }}</td>
+                    <td class="num">₹{{ s.revenue_per_sqft|round(0)|int }}</td>
+                    <td>
+                        {% if s.is_underperforming %}
+                            <span class="tag tag-danger"><i class="fa-solid fa-triangle-exclamation"></i> Underperforming</span>
+                        {% else %}
+                            <span class="tag tag-success">Healthy</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div><h2>Revenue by Store</h2></div>
+    </div>
+    <div class="panel-body">
+        <div class="chart-canvas-wrap tall">
+            <canvas id="storeChart"></canvas>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const stores = {{ stores|tojson }};
+    Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+
+    new Chart(document.getElementById('storeChart'), {
+        type: 'bar',
+        data: {
+            labels: stores.map(s => s.store_name),
+            datasets: [{
+                label: 'Revenue',
+                data: stores.map(s => s.revenue),
+                backgroundColor: stores.map(s => s.is_underperforming ? '#c1432e' : '#c2703d'),
+                borderRadius: 3,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { autoSkip: false, maxRotation: 45, minRotation: 45, font: { size: 10 } } },
+                y: { ticks: { callback: v => '₹' + (v/100000).toFixed(1) + 'L' } }
+            }
+        }
+    });
+</script>
+{% endblock %}

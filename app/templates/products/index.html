@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Product Analytics{% endblock %}
+{% block page_title %}Product Analytics{% endblock %}
+{% block page_subtitle %}Top sellers, category performance, and declining trends{% endblock %}
+
+{% block content %}
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Category Performance</h2>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="chart-canvas-wrap tall">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Category Revenue Trend</h2>
+                <div class="panel-sub">Top 6 categories, monthly</div>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="chart-canvas-wrap tall">
+                <canvas id="categoryTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Top Products</h2>
+        </div>
+        <div style="display:flex; gap:6px;">
+            <a href="?sort=revenue" class="tag {% if sort_by == 'revenue' %}tag-accent{% else %}tag-neutral{% endif %}" style="text-decoration:none;">Revenue</a>
+            <a href="?sort=profit" class="tag {% if sort_by == 'profit' %}tag-accent{% else %}tag-neutral{% endif %}" style="text-decoration:none;">Profit</a>
+            <a href="?sort=units" class="tag {% if sort_by == 'units' %}tag-accent{% else %}tag-neutral{% endif %}" style="text-decoration:none;">Units</a>
+        </div>
+    </div>
+    <div class="panel-body no-pad">
+        <table class="data-table">
+            <thead>
+                <tr><th>#</th><th>Product</th><th>Category</th><th class="num">Revenue</th><th class="num">Profit</th><th class="num">Units</th><th class="num">Orders</th></tr>
+            </thead>
+            <tbody>
+            {% for p in top_products %}
+                <tr>
+                    <td class="rank-cell">{{ loop.index }}</td>
+                    <td>{{ p.product_name }}</td>
+                    <td><span class="tag tag-neutral">{{ p.category_name }}</span></td>
+                    <td class="num">{{ p.revenue|currency }}</td>
+                    <td class="num">{{ p.profit|currency }}</td>
+                    <td class="num">{{ p.units_sold|shortnum }}</td>
+                    <td class="num">{{ p.order_count|shortnum }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Bottom Sellers</h2>
+                <div class="panel-sub">Candidates for discounting or discontinuation</div>
+            </div>
+        </div>
+        <div class="panel-body no-pad">
+            <table class="data-table">
+                <thead><tr><th>Product</th><th>Category</th><th class="num">Revenue</th><th class="num">Units</th></tr></thead>
+                <tbody>
+                {% for p in worst_products %}
+                    <tr>
+                        <td>{{ p.product_name }}</td>
+                        <td><span class="tag tag-neutral">{{ p.category_name }}</span></td>
+                        <td class="num">{{ p.revenue|currency }}</td>
+                        <td class="num">{{ p.units_sold }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Declining Categories</h2>
+            </div>
+        </div>
+        <div class="panel-body">
+            {% if declining_categories %}
+                {% for cat in declining_categories %}
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; {% if not loop.last %}border-bottom:1px solid var(--border);{% endif %}">
+                    <div style="font-weight:600;">{{ cat.category_name }}</div>
+                    <span class="tag tag-danger">{{ cat.change_pct|round(1) }}%</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state"><i class="fa-solid fa-thumbs-up"></i><p>No categories currently declining.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const categoryPerf = {{ category_performance|tojson }};
+    const categoryTrend = {{ category_trend|tojson }};
+
+    Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+            labels: categoryPerf.map(c => c.category_name),
+            datasets: [{
+                label: 'Revenue',
+                data: categoryPerf.map(c => c.revenue),
+                backgroundColor: '#c2703d',
+                borderRadius: 3,
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { ticks: { callback: v => '₹' + (v/100000).toFixed(1) + 'L' } } }
+        }
+    });
+
+    // pivot category trend into per-category series for the line chart
+    const months = [...new Set(categoryTrend.map(r => r.month))].sort();
+    const categories = [...new Set(categoryTrend.map(r => r.category_name))];
+    const palette = ['#c2703d','#2f6fa8','#1f8a5f','#b8862a','#8a6fb0','#c1432e'];
+
+    const trendDatasets = categories.map((cat, i) => {
+        const seriesMap = {};
+        categoryTrend.filter(r => r.category_name === cat).forEach(r => seriesMap[r.month] = r.revenue);
+        return {
+            label: cat,
+            data: months.map(m => seriesMap[m] || 0),
+            borderColor: palette[i % palette.length],
+            backgroundColor: palette[i % palette.length],
+            tension: 0.25,
+            fill: false,
+        };
+    });
+
+    new Chart(document.getElementById('categoryTrendChart'), {
+        type: 'line',
+        data: { labels: months, datasets: trendDatasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } },
+            scales: { y: { ticks: { callback: v => '₹' + (v/100000).toFixed(1) + 'L' } } }
+        }
+    });
+</script>
+{% endblock %}

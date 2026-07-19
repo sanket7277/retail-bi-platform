@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block auth_content %}
+<div class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <span class="brand-mark">R<span class="brand-mark-accent">iq</span></span>
+            <div>
+                <div class="auth-brand-name">RetailIQ</div>
+                <div class="auth-brand-sub">Retail Business Intelligence Platform</div>
+            </div>
+        </div>
+
+        <h1>Create your account</h1>
+        <p class="auth-lead">Pick a role that matches how you'll use the dashboard.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            <div class="form-field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required placeholder="e.g. analyst_priya">
+            </div>
+            <div class="form-field">
+                <label for="email">Work email</label>
+                <input type="email" id="email" name="email" required placeholder="you@company.com">
+            </div>
+            <div class="form-field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="••••••••">
+            </div>
+            <div class="form-field">
+                <label for="role">Role</label>
+                <select id="role" name="role">
+                    <option value="admin">Admin</option>
+                    <option value="analyst" selected>Business Analyst</option>
+                    <option value="store_manager">Store Manager</option>
+                    <option value="sales_manager">Sales Manager</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-primary-full">Create account</button>
+        </form>
+
+        <p class="auth-footer-note">
+            Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+        </p>
+    </div>
+</div>
+
+<style>
+    .auth-shell {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--sidebar-bg);
+        background-image: radial-gradient(circle at 20% 20%, rgba(194,112,61,0.10), transparent 45%);
+    }
+    .auth-card {
+        width: 380px;
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        padding: 36px 32px;
+        box-shadow: var(--shadow-md);
+    }
+    .auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+    .auth-brand-name { font-weight: 700; font-size: 15px; color: var(--ink); }
+    .auth-brand-sub { font-size: 11.5px; color: var(--ink-faint); }
+    .auth-card h1 { font-size: 19px; font-weight: 600; margin: 0 0 4px; color: var(--ink); }
+    .auth-lead { font-size: 13px; color: var(--ink-faint); margin: 0 0 22px; }
+    .form-field { margin-bottom: 16px; }
+    .form-field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+    .form-field input, .form-field select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        font-size: 13.5px;
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--font-sans);
+    }
+    .form-field input:focus, .form-field select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .btn-primary-full {
+        width: 100%;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 11px;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        margin-top: 6px;
+    }
+    .btn-primary-full:hover { background: var(--accent-dark); }
+    .auth-footer-note { text-align: center; font-size: 12.5px; color: var(--ink-faint); margin: 20px 0 0; }
+    .auth-footer-note a { color: var(--accent-dark); font-weight: 600; text-decoration: none; }
+</style>
+{% endblock %}

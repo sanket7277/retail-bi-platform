@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}Executive Dashboard{% endblock %}
+{% block page_title %}Executive Dashboard{% endblock %}
+{% block page_subtitle %}Company-wide revenue, profit, and growth at a glance{% endblock %}
+
+{% block content %}
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value">{{ headline.total_revenue|currency }}</div>
+        {% if growth.mom_growth_pct is defined %}
+            <span class="kpi-delta {% if growth.mom_growth_pct > 0 %}positive{% elif growth.mom_growth_pct < 0 %}negative{% else %}neutral{% endif %}">
+                <i class="fa-solid {% if growth.mom_growth_pct > 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %}"></i>
+                {{ growth.mom_growth_pct }}% MoM
+            </span>
+        {% endif %}
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-label">Total Profit</div>
+        <div class="kpi-value">{{ headline.total_profit|currency }}</div>
+        <span class="kpi-delta neutral">{{ headline.gross_margin_pct }}% margin</span>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-label">Total Orders</div>
+        <div class="kpi-value">{{ headline.total_orders|shortnum }}</div>
+        <span class="kpi-delta neutral">Avg basket {{ headline.avg_basket_size }} items</span>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-label">Avg Order Value</div>
+        <div class="kpi-value">{{ headline.avg_order_value|currency }}</div>
+        <span class="kpi-delta neutral">Per transaction</span>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-label">Repeat Customer Rate</div>
+        <div class="kpi-value">{{ repeat_rate.repeat_customer_rate_pct }}%</div>
+        <span class="kpi-delta neutral">{{ repeat_rate.repeat_customers|shortnum }} of {{ repeat_rate.total_customers|shortnum }}</span>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-label">Inventory Value</div>
+        <div class="kpi-value">{{ inventory_value.inventory_value|currency }}</div>
+        <span class="kpi-delta neutral">{{ inventory_value.sku_count|shortnum }} SKU-store combos</span>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Monthly Revenue &amp; Profit Trend</h2>
+                <div class="panel-sub">Last {{ monthly_trend|length }} months</div>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="chart-canvas-wrap tall">
+                <canvas id="revenueTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Payment Mode Split</h2>
+                <div class="panel-sub">By order count</div>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="chart-canvas-wrap tall">
+                <canvas id="paymentChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Top Categories by Revenue</h2>
+            </div>
+        </div>
+        <div class="panel-body no-pad">
+            <table class="data-table">
+                <thead>
+                    <tr><th>#</th><th>Category</th><th class="num">Revenue</th><th class="num">Profit</th><th class="num">Units</th></tr>
+                </thead>
+                <tbody>
+                {% for cat in top_categories %}
+                    <tr>
+                        <td class="rank-cell">{{ loop.index }}</td>
+                        <td>{{ cat.category_name }}</td>
+                        <td class="num">{{ cat.revenue|currency }}</td>
+                        <td class="num">{{ cat.profit|currency }}</td>
+                        <td class="num">{{ cat.units_sold|shortnum }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Top Performing Stores</h2>
+            </div>
+            <a href="{{ url_for('store.index') }}" class="tag tag-accent" style="text-decoration:none;">View all</a>
+        </div>
+        <div class="panel-body no-pad">
+            <table class="data-table">
+                <thead>
+                    <tr><th>#</th><th>Store</th><th class="num">Revenue</th><th class="num">Profit</th></tr>
+                </thead>
+                <tbody>
+                {% for store in top_stores %}
+                    <tr>
+                        <td class="rank-cell">{{ loop.index }}</td>
+                        <td>{{ store.store_name }}<br><span class="tag-neutral tag" style="margin-top:3px;">{{ store.city }}</span></td>
+                        <td class="num">{{ store.revenue|currency }}</td>
+                        <td class="num">{{ store.profit|currency }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Top Products</h2>
+            </div>
+        </div>
+        <div class="panel-body no-pad">
+            <table class="data-table">
+                <thead>
+                    <tr><th>#</th><th>Product</th><th>Category</th><th class="num">Revenue</th></tr>
+                </thead>
+                <tbody>
+                {% for p in top_products %}
+                    <tr>
+                        <td class="rank-cell">{{ loop.index }}</td>
+                        <td>{{ p.product_name }}</td>
+                        <td><span class="tag tag-neutral">{{ p.category_name }}</span></td>
+                        <td class="num">{{ p.revenue|currency }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Declining Categories</h2>
+                <div class="panel-sub">Recent vs prior period revenue</div>
+            </div>
+        </div>
+        <div class="panel-body">
+            {% if declining_categories %}
+                {% for cat in declining_categories %}
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; {% if not loop.last %}border-bottom:1px solid var(--border);{% endif %}">
+                    <div>
+                        <div style="font-weight:600;">{{ cat.category_name }}</div>
+                        <div style="font-size:12px; color:var(--ink-faint);">{{ cat.prior_revenue|currency }} → {{ cat.recent_revenue|currency }}</div>
+                    </div>
+                    <span class="tag tag-danger"><i class="fa-solid fa-arrow-trend-down"></i> {{ cat.change_pct|round(1) }}%</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <p>No categories showing a meaningful decline right now.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const monthlyTrend = {{ monthly_trend|tojson }};
+    const paymentData = {{ payment_breakdown|tojson }};
+
+    // shared chart styling to match the design system
+    Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+    Chart.defaults.color = getComputedStyle(document.body).getPropertyValue('--ink-soft') || '#5b6472';
+
+    new Chart(document.getElementById('revenueTrendChart'), {
+        type: 'bar',
+        data: {
+            labels: monthlyTrend.map(m => m.month_period),
+            datasets: [
+                {
+                    label: 'Revenue',
+                    data: monthlyTrend.map(m => m.revenue),
+                    backgroundColor: '#c2703d',
+                    borderRadius: 3,
+                    order: 2,
+                },
+                {
+                    label: 'Profit',
+                    type: 'line',
+                    data: monthlyTrend.map(m => m.profit),
+                    borderColor: '#2f6fa8',
+                    backgroundColor: '#2f6fa8',
+                    tension: 0.3,
+                    order: 1,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                y: { ticks: { callback: v => '₹' + (v/100000).toFixed(1) + 'L' }, grid: { color: 'rgba(150,150,150,0.1)' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('paymentChart'), {
+        type: 'doughnut',
+        data: {
+            labels: paymentData.map(p => p.payment_mode),
+            datasets: [{
+                data: paymentData.map(p => p.order_count),
+                backgroundColor: ['#c2703d','#2f6fa8','#1f8a5f','#b8862a','#8a6fb0','#c1432e'],
+                borderWidth: 2,
+                borderColor: getComputedStyle(document.body).getPropertyValue('--surface') || '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 14 } } }
+        }
+    });
+</script>
+{% endblock %}

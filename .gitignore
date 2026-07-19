@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Flask
+instance/
+.flaskenv
+
+# Database
+database/*.db
+database/*.sqlite3
+
+# ML artifacts (regenerate via the pipeline scripts, don't need to commit binaries)
+app/machine_learning/artifacts/*.pkl
+
+# OS / editor cruft
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables
+.env

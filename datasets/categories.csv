@@ -1,0 +1,16 @@
+category_id,category_name,avg_margin_pct
+1,Groceries & Staples,0.08
+2,Fruits & Vegetables,0.12
+3,Dairy & Bakery,0.1
+4,Beverages,0.18
+5,Personal Care,0.25
+6,Home & Kitchen,0.22
+7,Electronics,0.14
+8,Electronics Accessories,0.35
+9,Mobiles & Tablets,0.09
+10,Fashion - Men,0.3
+11,Fashion - Women,0.32
+12,Footwear,0.28
+13,Furniture,0.2
+14,Toys & Baby Care,0.24
+15,Sports & Fitness,0.21

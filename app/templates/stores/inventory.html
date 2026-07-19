@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block page_title %}Inventory Analytics{% endblock %}
+{% block page_subtitle %}Stock health, low-stock alerts, and dead stock detection{% endblock %}
+
+{% block content %}
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Low Stock Alerts</h2>
+                <div class="panel-sub">Stock at or below reorder level</div>
+            </div>
+            <span class="tag tag-danger">{{ low_stock|length }} items</span>
+        </div>
+        <div class="panel-body no-pad">
+            <table class="data-table">
+                <thead><tr><th>Product</th><th>Store</th><th class="num">Stock</th><th class="num">Reorder Level</th></tr></thead>
+                <tbody>
+                {% for item in low_stock %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.store_name }}</td>
+                        <td class="num">{{ item.stock_quantity }}</td>
+                        <td class="num">{{ item.reorder_level }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Dead Stock Candidates</h2>
+                <div class="panel-sub">High stock, near-zero sales in last 60 days</div>
+            </div>
+            <span class="tag tag-warning">{{ dead_stock|length }} items</span>
+        </div>
+        <div class="panel-body no-pad">
+            <table class="data-table">
+                <thead><tr><th>Product</th><th class="num">Stock</th><th class="num">Sold (60d)</th></tr></thead>
+                <tbody>
+                {% for item in dead_stock %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td class="num">{{ item.stock_quantity }}</td>
+                        <td class="num">{{ item.units_sold_60d }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Inventory Turnover by Category</h2>
+            <div class="panel-sub">90-day COGS ÷ current inventory value at cost. Higher = moving faster.</div>
+        </div>
+    </div>
+    <div class="panel-body no-pad">
+        <table class="data-table">
+            <thead><tr><th>Category</th><th class="num">90d COGS</th><th class="num">Inventory Value</th><th class="num">Turnover Ratio</th></tr></thead>
+            <tbody>
+            {% for row in turnover %}
+                <tr>
+                    <td>{{ row.category_name }}</td>
+                    <td class="num">{{ row.cogs_90d|currency }}</td>
+                    <td class="num">{{ row.inventory_value|currency }}</td>
+                    <td class="num">
+                        <div style="display:flex; align-items:center; gap:8px; justify-content:flex-end;">
+                            <div class="progress-bar-track" style="width:80px;">
+                                <div class="progress-bar-fill" style="width:{{ [row.turnover_ratio * 30, 100]|min }}%;"></div>
+                            </div>
+                            {{ row.turnover_ratio }}x
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Sales Forecasting{% endblock %}
+{% block page_title %}Sales Forecasting{% endblock %}
+{% block page_subtitle %}30-day forward revenue prediction with confidence interval{% endblock %}
+
+{% block content %}
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Forecast{% if model_used %} — {{ model_used|replace('_',' ')|title }} model{% endif %}</h2>
+            <div class="panel-sub">Shaded band shows the 80% prediction interval</div>
+        </div>
+    </div>
+    <div class="panel-body">
+        {% if has_forecast %}
+        <div class="chart-canvas-wrap tall">
+            <canvas id="forecastChart"></canvas>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-chart-line"></i>
+            <p>No forecast has been generated yet.</p>
+            <code>python -m app.forecasting.sales_forecast</code>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if has_forecast %}
+<div class="panel">
+    <div class="panel-header"><div><h2>Forecast Detail</h2></div></div>
+    <div class="panel-body no-pad">
+        <table class="data-table">
+            <thead><tr><th>Date</th><th class="num">Predicted Revenue</th><th class="num">Lower Bound</th><th class="num">Upper Bound</th></tr></thead>
+            <tbody>
+            {% for row in forecast_data %}
+                <tr>
+                    <td>{{ row.date }}</td>
+                    <td class="num">{{ row.predicted_revenue|currency }}</td>
+                    <td class="num">{{ row.lower_bound|currency }}</td>
+                    <td class="num">{{ row.upper_bound|currency }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% if has_forecast %}
+<script>
+    const forecastData = {{ forecast_data|tojson }};
+    Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+
+    new Chart(document.getElementById('forecastChart'), {
+        type: 'line',
+        data: {
+            labels: forecastData.map(f => f.date),
+            datasets: [
+                {
+                    label: 'Lower bound',
+                    data: forecastData.map(f => f.lower_bound),
+                    borderColor: 'transparent',
+                    backgroundColor: 'transparent',
+                    pointRadius: 0,
+                    fill: false,
+                    order: 3,
+                },
+                {
+                    label: 'Upper bound',
+                    data: forecastData.map(f => f.upper_bound),
+                    borderColor: 'transparent',
+                    backgroundColor: 'rgba(194,112,61,0.14)',
+                    pointRadius: 0,
+                    fill: 0,  // fill down to the "Lower bound" dataset (index 0)
+                    order: 2,
+                },
+                {
+                    label: 'Predicted revenue',
+                    data: forecastData.map(f => f.predicted_revenue),
+                    borderColor: '#c2703d',
+                    backgroundColor: '#c2703d',
+                    tension: 0.3,
+                    pointRadius: 2,
+                    fill: false,
+                    order: 1,
+                },
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        boxWidth: 10,
+                        filter: (item) => item.text !== 'Lower bound' // hide the invisible helper series from the legend
+                    }
+                }
+            },
+            scales: { y: { ticks: { callback: v => '₹' + (v/100000).toFixed(1) + 'L' } } }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

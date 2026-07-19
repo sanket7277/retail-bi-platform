@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Market Basket Analysis{% endblock %}
+{% block page_title %}Market Basket Analysis{% endblock %}
+{% block page_subtitle %}Association rules mined via Apriori — "customers who bought X also bought Y"{% endblock %}
+
+{% block content %}
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Top Association Rules</h2>
+            <div class="panel-sub">Sorted by lift — how much more likely the consequent is when the antecedent is present, vs baseline</div>
+        </div>
+    </div>
+    <div class="panel-body no-pad">
+        {% if has_rules %}
+        <table class="data-table">
+            <thead>
+                <tr><th>Rule</th><th class="num">Support</th><th class="num">Confidence</th><th class="num">Lift</th></tr>
+            </thead>
+            <tbody>
+            {% for r in rules %}
+                <tr>
+                    <td>
+                        <strong>{{ r.antecedent }}</strong>
+                        <span class="rule-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                        {{ r.consequent }}
+                    </td>
+                    <td class="num">{{ (r.support * 100)|round(2) }}%</td>
+                    <td class="num">{{ (r.confidence * 100)|round(1) }}%</td>
+                    <td class="num">
+                        <span class="tag {% if r.lift >= 4 %}tag-success{% elif r.lift >= 2 %}tag-accent{% else %}tag-neutral{% endif %}">
+                            {{ r.lift }}x
+                        </span>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-diagram-project"></i>
+            <p>No association rules found yet.</p>
+            <code>python -m app.recommendation.market_basket</code>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
